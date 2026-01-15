@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="uber_project.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="1801"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="uber_cleaned" custom_title="0" dock_id="1" table="4,12:mainuber_cleaned"/><dock_state state="000000ff00000000fd00000001000000020000024800000215fc0100000001fb000000160064006f0063006b00420072006f00770073006500310100000000000002480000013300ffffff000002480000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings><table schema="main" name="uber_cleaned" show_row_id="0" encoding="" plot_x_axis="" unlock_view_pk="_rowid_" freeze_columns="0"><sort><column index="0" mode="1"/></sort><column_widths><column index="1" value="87"/><column index="2" value="103"/><column index="3" value="79"/><column index="4" value="119"/><column index="5" value="159"/><column index="6" value="159"/><column index="7" value="103"/><column index="8" value="95"/><column index="9" value="111"/><column index="10" value="111"/><column index="11" value="87"/><column index="12" value="111"/><column index="13" value="127"/></column_widths><filter_values/><conditional_formats/><row_id_formats/><display_formats/><hidden_columns/><plot_y_axes/><global_filter/></table></browse_table_settings></tab_browse><tab_sql><sql name="SQL 1*">--view full dataset
+
+select * from uber_cleaned
+LIMIT 20;
+
+--ALTER TABLE uber_cleaned RENAME COLUMN field1 TO &quot;Request id&quot;;
+--ALTER TABLE uber_cleaned RENAME COLUMN field2 TO &quot;Pickup point&quot;;
+--ALTER TABLE uber_cleaned RENAME COLUMN field3 TO &quot;Driver id&quot;;
+--ALTER TABLE uber_cleaned RENAME COLUMN field4 TO &quot;Status&quot;;
+--ALTER TABLE uber_cleaned RENAME COLUMN field5 TO &quot;Request timestamp&quot;;
+--ALTER TABLE uber_cleaned RENAME COLUMN field6 TO &quot;Droptimestamp&quot;;
+--ALTER TABLE uber_cleaned RENAME COLUMN field7 TO &quot;Request hour&quot;;
+--ALTER TABLE uber_cleaned RENAME COLUMN field8 TO &quot;Request day&quot;;
+--ALTER TABLE uber_cleaned RENAME COLUMN field9 TO &quot;Request month&quot;;
+--ALTER TABLE uber_cleaned RENAME COLUMN field10 TO &quot;supply status&quot;;
+--ALTER TABLE uber_cleaned RENAME COLUMN Request_id TO &quot;is_weekend&quot;;
+--ALTER TABLE uber_cleaned RENAME COLUMN field12 TO &quot;time_slot&quot;;
+--ALTER TABLE uber_cleaned RENAME COLUMN field13 TO &quot;driver assigned&quot;;
+
+--ALTER TABLE uber_cleaned RENAME COLUMN Request_id TO &quot;is weekend&quot;;
+--ALTER TABLE uber_cleaned RENAME COLUMN field12 TO &quot;time slot&quot;;
+--ALTER TABLE uber_cleaned RENAME COLUMN field13 TO &quot;driver assigned&quot;;
+
+--total ride requests
+SELECT count(*) AS total_requests FROM uber_cleaned;
+
+--unique pickup points
+SELECT DISTINCT &quot;Pickup point&quot; FROM uber_cleaned;
+
+--trip status breakdown
+SELECT Status, count(*) AS total FROM uber_cleaned GROUP BY Status ORDER BY total DESC;
+
+--supply gap vs supply met
+SELECT &quot;supply status&quot;, count(*) AS total FROM uber_cleaned GROUP BY &quot;supply status&quot;;
+
+--time based analysis - request per hour
+SELECT &quot;request hour&quot;, count(*) AS total_requests FROM uber_cleaned GROUP BY &quot;Request hour&quot; ORDER BY &quot;Request hour&quot;;
+
+--supply gap by hour
+SELECT &quot;Request hour&quot;, count(*) AS supply_gap FROM uber_cleaned WHERE &quot;supply status&quot; = 'Supply Gap' GROUP BY &quot;Request hour&quot; ORDER BY supply_gap DESC;
+
+--time slot analysis
+SELECT &quot;time slot&quot;, count(*) AS total_requests FROM uber_cleaned GROUP BY &quot;time slot&quot; ORDER BY total_requests DESC;
+
+-- supply gap by time slot
+SELECT &quot;time slot&quot;, count(*) AS supply_gap FROM uber_cleaned WHERE &quot;supply status&quot; = 'Supply Gap' GROUP BY &quot;time slot&quot; ORDER BY supply_gap DESC;
+
+--request by location
+SELECT &quot;Pickup point&quot;, count(*) AS total_requests FROM uber_cleaned GROUP BY &quot;Pickup point&quot;;
+
+--supply gap by location
+SELECT &quot;Pickup point&quot;, count(*) AS supply_gap FROM uber_cleaned WHERE &quot;supply status&quot; = 'Supply Gap' GROUP BY &quot;Pickup point&quot;;
+
+--worst time slot x pickup point
+SELECT &quot;time slot&quot;, &quot;Pickup point&quot;, count(*) AS supply_gap FROM uber_cleaned WHERE &quot;supply status&quot; = 'Supply Gap' GROUP BY &quot;time slot&quot;, &quot;Pickup point&quot; ORDER BY supply_gap DESC;
+
+-- cancellation vs no cars
+SELECT &quot;Status&quot;, count(*) AS total FROM uber_cleaned WHERE &quot;supply status&quot; = 'Supply Gap' GROUP BY &quot;Status&quot; ORDER BY total DESC;
+
+--weekend vs weekday supply gap
+SELECT &quot;is_weekend&quot;, count(*) AS supply_gap FROM uber_cleaned WHERE &quot;supply status&quot; = 'Supply Gap' GROUP BY &quot;is_weekend&quot;;
+
+--status by hour
+SELECT &quot;Request hour&quot;, &quot;Status&quot;, count(*) AS total FROM uber_cleaned GROUP BY &quot;Request hour&quot;, &quot;Status&quot; ORDER BY &quot;Request hour&quot;;</sql><current_tab id="0"/></tab_sql></sqlb_project>
